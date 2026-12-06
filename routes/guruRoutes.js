@@ -4,5 +4,7 @@ const guruController = require("../controllers/guruController");
 
 router.get("/", guruController.getAllGuru);
 router.post("/", guruController.createGuru);
+router.put("/:id", guruController.updateGuru);
+router.delete("/:id", guruController.deleteGuru);
 
 module.exports = router;
