@@ -38,8 +38,8 @@ const updateMapel = async (req, res) => {
     const { nama_mapel } = req.body;
 
     // cek apakah id tersebut ada
-    const existingMapel = await MapelModel.getById(id);
-    if (!existingMapel) {
+    const exists = await MapelModel.getById(id);
+    if (!exists) {
       return res.status(404).json({
         status: "error",
         message: "Mapel tidak ditemukan",
@@ -63,8 +63,8 @@ const deleteMapel = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const existingMapel = await MapelModel.getById(id);
-    if (!existingMapel) {
+    const exists = await MapelModel.getById(id);
+    if (!exists) {
       return res.status(404).json({
         status: "error",
         message: "Mapel tidak ditemukan",
