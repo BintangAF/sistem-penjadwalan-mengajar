@@ -36,7 +36,61 @@ const createKelas = async (req, res) => {
   }
 };
 
+const updateKelas = async (req, res) => {
+  try {
+    const { id } = req.params; // mengambil ID dari url
+    const { tingkat_kelas, nomor, id_jurusan } = req.body;
+
+    // cek apakah id tersebut ada
+    const exists = await KelasJurusanModel.getById(id);
+    if (!exists) {
+      return res.status(404).json({
+        status: "error",
+        message: "Kelas tidak ditemukan",
+      });
+    }
+
+    await KelasJurusanModel.update(id, tingkat_kelas, nomor, id_jurusan);
+    res.status(200).json({
+      status: "success",
+      message: "Kelas berhasil diupdate",
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
+const deleteKelas = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const exists = await KelasJurusanModel.getById(id);
+    if (!exists) {
+      return res.status(404).json({
+        status: "error",
+        message: "Kelas tidak ditemukan",
+      });
+    }
+
+    await KelasJurusanModel.delete(id);
+    res.status(200).json({
+      status: "success",
+      message: "Kelas berhasil dihapus",
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   getAllKelas,
   createKelas,
+  updateKelas,
+  deleteKelas,
 };
