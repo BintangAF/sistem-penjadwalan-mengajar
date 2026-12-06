@@ -4,5 +4,7 @@ const mapelController = require("../controllers/mapelController");
 
 router.get("/", mapelController.getAllMapel);
 router.post("/", mapelController.createMapel);
+router.put("/:id", mapelController.updateMapel);
+router.delete("/:id", mapelController.deleteMapel);
 
 module.exports = router;
