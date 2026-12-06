@@ -4,5 +4,7 @@ const jadwalPelajaranController = require("../controllers/jadwalPelajaranControl
 
 router.get("/", jadwalPelajaranController.getAllJadwal);
 router.post("/", jadwalPelajaranController.createJadwal);
+router.put("/:id", jadwalPelajaranController.updateJadwal);
+router.delete("/:id", jadwalPelajaranController.deleteJadwal);
 
 module.exports = router;

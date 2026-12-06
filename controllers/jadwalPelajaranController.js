@@ -48,7 +48,78 @@ const createJadwal = async (req, res) => {
   }
 };
 
+const updateJadwal = async (req, res) => {
+  try {
+    const { id } = req.params; // mengambil ID dari url
+    const {
+      id_ruangan,
+      id_guru,
+      id_mapel,
+      id_kelas,
+      hari,
+      waktu_mulai,
+      waktu_selesai,
+    } = req.body;
+
+    // cek apakah id tersebut ada
+    const exists = await JadwalPelajaranModel.getById(id);
+    if (!exists) {
+      return res.status(404).json({
+        status: "error",
+        message: "Jadwal tidak ditemukan",
+      });
+    }
+
+    await JadwalPelajaranModel.update(
+      id,
+      id_ruangan,
+      id_guru,
+      id_mapel,
+      id_kelas,
+      hari,
+      waktu_mulai,
+      waktu_selesai,
+    );
+    res.status(200).json({
+      status: "success",
+      message: "Jadwal berhasil diupdate",
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
+const deleteJadwal = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const exists = await JadwalPelajaranModel.getById(id);
+    if (!exists) {
+      return res.status(404).json({
+        status: "error",
+        message: "Jadwal tidak ditemukan",
+      });
+    }
+
+    await JadwalPelajaranModel.delete(id);
+    res.status(200).json({
+      status: "success",
+      message: "Jadwal berhasil dihapus",
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   getAllJadwal,
   createJadwal,
+  updateJadwal,
+  deleteJadwal,
 };
