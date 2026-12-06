@@ -32,7 +32,61 @@ const createAkun = async (req, res) => {
   }
 };
 
+const updateAkun = async (req, res) => {
+  try {
+    const { id } = req.params; // mengambil ID dari url
+    const { username, email, password, id_role } = req.body;
+
+    // cek apakah id tersebut ada
+    const exists = await AkunModel.getById(id);
+    if (!exists) {
+      return res.status(404).json({
+        status: "error",
+        message: "Akun tidak ditemukan",
+      });
+    }
+
+    await AkunModel.update(id, username, email, password, id_role);
+    res.status(200).json({
+      status: "success",
+      message: "Akun berhasil diupdate",
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
+const deleteAkun = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const exists = await AkunModel.getById(id);
+    if (!exists) {
+      return res.status(404).json({
+        status: "error",
+        message: "Akun tidak ditemukan",
+      });
+    }
+
+    await AkunModel.delete(id);
+    res.status(200).json({
+      status: "success",
+      message: "Akun berhasil dihapus",
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   getAllAkun,
   createAkun,
+  updateAkun,
+  deleteAkun,
 };

@@ -4,5 +4,7 @@ const akunController = require("../controllers/akunController");
 
 router.get("/", akunController.getAllAkun);
 router.post("/", akunController.createAkun);
+router.put("/:id", akunController.updateAkun);
+router.delete("/:id", akunController.deleteAkun);
 
 module.exports = router;
