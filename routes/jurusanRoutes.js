@@ -3,6 +3,7 @@ const router = express.Router();
 const jurusanController = require("../controllers/jurusanController");
 
 router.get("/", jurusanController.getAllJurusan);
+router.get("/:id", jurusanController.getJurusan);
 router.post("/", jurusanController.createJurusan);
 router.put("/:id", jurusanController.updateJurusan);
 router.delete("/:id", jurusanController.deleteJurusan);

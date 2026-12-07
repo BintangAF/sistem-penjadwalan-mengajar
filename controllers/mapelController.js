@@ -15,6 +15,30 @@ const getAllMapel = async (req, res) => {
   }
 };
 
+const getMapel = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const akun = await MapelModel.getById(id);
+
+    if (akun) {
+      res.status(200).json({
+        status: "success",
+        data: akun,
+      });
+    } else {
+      res.status(404).json({
+        status: "failed",
+        message: "Mapel tidak ditemukan",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 const createMapel = async (req, res) => {
   try {
     const { nama_mapel } = req.body;
@@ -86,6 +110,7 @@ const deleteMapel = async (req, res) => {
 
 module.exports = {
   getAllMapel,
+  getMapel,
   createMapel,
   updateMapel,
   deleteMapel,

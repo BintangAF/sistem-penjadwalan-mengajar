@@ -15,6 +15,30 @@ const getAllJadwal = async (req, res) => {
   }
 };
 
+const getJadwal = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const akun = await JadwalPelajaranModel.getById(id);
+
+    if (akun) {
+      res.status(200).json({
+        status: "success",
+        data: akun,
+      });
+    } else {
+      res.status(404).json({
+        status: "failed",
+        message: "Jadwal tidak ditemukan",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 const createJadwal = async (req, res) => {
   try {
     const {
@@ -119,6 +143,7 @@ const deleteJadwal = async (req, res) => {
 
 module.exports = {
   getAllJadwal,
+  getJadwal,
   createJadwal,
   updateJadwal,
   deleteJadwal,

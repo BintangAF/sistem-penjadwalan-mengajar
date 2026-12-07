@@ -15,6 +15,30 @@ const getAllRoles = async (req, res) => {
   }
 };
 
+const getRole = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const akun = await RoleModel.getById(id);
+
+    if (akun) {
+      res.status(200).json({
+        status: "success",
+        data: akun,
+      });
+    } else {
+      res.status(404).json({
+        status: "failed",
+        message: "Role tidak ditemukan",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 const createRole = async (req, res) => {
   try {
     const { nama_role } = req.body;
@@ -86,6 +110,7 @@ const deleteRole = async (req, res) => {
 
 module.exports = {
   getAllRoles,
+  getRole,
   createRole,
   updateRole,
   deleteRole,

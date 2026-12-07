@@ -15,6 +15,30 @@ const getAllJurusan = async (req, res) => {
   }
 };
 
+const getJurusan = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const akun = await JurusanModel.getById(id);
+
+    if (akun) {
+      res.status(200).json({
+        status: "success",
+        data: akun,
+      });
+    } else {
+      res.status(404).json({
+        status: "failed",
+        message: "Jurusan tidak ditemukan",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 const createJurusan = async (req, res) => {
   try {
     const { nama_jurusan, singkatan, tahun_dibuka } = req.body;
@@ -90,6 +114,7 @@ const deleteJurusan = async (req, res) => {
 
 module.exports = {
   getAllJurusan,
+  getJurusan,
   createJurusan,
   updateJurusan,
   deleteJurusan,

@@ -15,6 +15,30 @@ const getAllLab = async (req, res) => {
   }
 };
 
+const getLab = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const akun = await LabJurusanModel.getById(id);
+
+    if (akun) {
+      res.status(200).json({
+        status: "success",
+        data: akun,
+      });
+    } else {
+      res.status(404).json({
+        status: "failed",
+        message: "Lab tidak ditemukan",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 const createLab = async (req, res) => {
   try {
     const { id_ruangan, id_jurusan, nama_lab } = req.body;
@@ -90,6 +114,7 @@ const deleteLab = async (req, res) => {
 
 module.exports = {
   getAllLab,
+  getLab,
   createLab,
   updateLab,
   deleteLab,

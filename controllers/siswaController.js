@@ -15,6 +15,30 @@ const getAllSiswa = async (req, res) => {
   }
 };
 
+const getSiswa = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const akun = await SiswaModel.getById(id);
+
+    if (akun) {
+      res.status(200).json({
+        status: "success",
+        data: akun,
+      });
+    } else {
+      res.status(404).json({
+        status: "failed",
+        message: "Siswa tidak ditemukan",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 const createSiswa = async (req, res) => {
   try {
     const { id_akun, id_kelas } = req.body;
@@ -86,6 +110,7 @@ const deleteSiswa = async (req, res) => {
 
 module.exports = {
   getAllSiswa,
+  getSiswa,
   createSiswa,
   updateSiswa,
   deleteSiswa,

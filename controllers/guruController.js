@@ -15,6 +15,30 @@ const getAllGuru = async (req, res) => {
   }
 };
 
+const getGuru = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const akun = await GuruModel.getById(id);
+
+    if (akun) {
+      res.status(200).json({
+        status: "success",
+        data: akun,
+      });
+    } else {
+      res.status(404).json({
+        status: "failed",
+        message: "Guru tidak ditemukan",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
 const createGuru = async (req, res) => {
   try {
     const { id_akun } = req.body;
@@ -86,6 +110,7 @@ const deleteGuru = async (req, res) => {
 
 module.exports = {
   getAllGuru,
+  getGuru,
   createGuru,
   updateGuru,
   deleteGuru,
