@@ -1,5 +1,63 @@
 const AkunModel = require("../models/akunModel");
 
+const login = async (req, res) => {
+  const { identifier, password } = req.body;
+
+  if (
+    typeof identifier !== "string" ||
+    !identifier.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    return res.status(400).json({
+      status: "error",
+      message: "Username/email dan password wajib diisi",
+    });
+  }
+
+  try {
+    const akun = await AkunModel.findForLogin(identifier.trim());
+    if (!akun || akun.password !== password) {
+      return res.status(401).json({
+        status: "error",
+        message: "Username/email atau password salah",
+      });
+    }
+
+    const role = String(akun.nama_role).trim().toLowerCase();
+    const profil = {
+      siswa: akun.id_siswa,
+      guru: akun.id_guru,
+      admin: akun.id_admin,
+    }[role];
+
+    if (!profil) {
+      return res.status(403).json({
+        status: "error",
+        message: "Profil akun belum tersedia",
+      });
+    }
+
+    res.status(200).json({
+      status: "success",
+      data: {
+        id: akun.id,
+        username: akun.username,
+        email: akun.email,
+        role,
+        profileId: profil,
+        classId: role === "siswa" ? akun.id_kelas : null,
+      },
+    });
+  } catch (error) {
+    console.error("Login gagal:", error);
+    res.status(500).json({
+      status: "error",
+      message: "Login tidak dapat diproses saat ini",
+    });
+  }
+};
+
 const getAllAkun = async (req, res) => {
   try {
     const akun = await AkunModel.getAll();
@@ -109,6 +167,7 @@ const deleteAkun = async (req, res) => {
 };
 
 module.exports = {
+  login,
   getAllAkun,
   getAkun,
   createAkun,

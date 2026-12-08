@@ -1,5 +1,30 @@
 const JadwalPelajaranModel = require("../models/jadwalPelajaranModel");
 
+const getJadwalAkun = async (req, res) => {
+  const { role, idAkun } = req.params;
+
+  if (!["siswa", "guru"].includes(role) || !/^\d+$/.test(idAkun)) {
+    return res.status(400).json({
+      status: "error",
+      message: "Akun atau peran tidak valid",
+    });
+  }
+
+  try {
+    const jadwal = await JadwalPelajaranModel.getForAccount(idAkun, role);
+    res.status(200).json({
+      status: "success",
+      data: jadwal,
+    });
+  } catch (error) {
+    console.error("Gagal mengambil jadwal akun:", error);
+    res.status(500).json({
+      status: "error",
+      message: "Jadwal tidak dapat dimuat saat ini",
+    });
+  }
+};
+
 const getAllJadwal = async (req, res) => {
   try {
     const jadwal = await JadwalPelajaranModel.getAll();
@@ -142,6 +167,7 @@ const deleteJadwal = async (req, res) => {
 };
 
 module.exports = {
+  getJadwalAkun,
   getAllJadwal,
   getJadwal,
   createJadwal,

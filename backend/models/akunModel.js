@@ -1,6 +1,23 @@
 const db = require("../config/db");
 
 const AkunModel = {
+  findForLogin: async (identifier) => {
+    const [rows] = await db.query(
+      `SELECT akun.id, akun.username, akun.email, akun.password,
+              role.nama_role, siswa.id AS id_siswa, siswa.id_kelas,
+              guru.id AS id_guru, admin.id AS id_admin
+       FROM akun
+       INNER JOIN role ON role.id = akun.id_role
+       LEFT JOIN siswa ON siswa.id_akun = akun.id
+       LEFT JOIN guru ON guru.id_akun = akun.id
+       LEFT JOIN admin ON admin.id_akun = akun.id
+       WHERE akun.username = ? OR akun.email = ?
+       LIMIT 1`,
+      [identifier, identifier],
+    );
+    return rows[0];
+  },
+
   getAll: async () => {
     const [results] = await db.query("SELECT * FROM akun");
     return results;
