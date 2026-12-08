@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-require("dotenv");
+require("dotenv").config();
 
 const adminRoutes = require("./routes/adminRoutes");
 const akunRoutes = require("./routes/akunRoutes");
@@ -22,7 +22,7 @@ app.use(cors());
 app.use(express.json()); // untuk membaca body dari request JSON
 
 // Routes
-// app.use("/api/admin", adminRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/akun", akunRoutes);
 app.use("/api/guru", guruRoutes);
 app.use("/api/jadwal", jadwalPelajaranRoutes);
