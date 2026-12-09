@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 
 const resources = [
@@ -37,9 +38,9 @@ function AdminDashboard({ user, onLogout }) {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/admin" aria-label="RoomFlow dashboard">
-          <span className="brand-mark">R</span>
-          <span>roomflow</span>
+        <a className="brand" href="/admin" aria-label="Dashboard admin">
+          {/* <span className="brand-mark">R</span>
+          <span>Sistem Penjadwalan Mengajar</span> */}
         </a>
         <div className="topbar-account">
           <span className="avatar">{user.username?.charAt(0).toUpperCase()}</span>
@@ -66,6 +67,9 @@ function AdminDashboard({ user, onLogout }) {
               <p className="eyebrow">RINGKASAN</p>
               <h2 id="stats-title">Data sekolah</h2>
             </div>
+            <Link className="button button-primary admin-manage-link" to="/admin/akun">
+              Kelola akun <span aria-hidden="true">→</span>
+            </Link>
           </div>
           {error && <div className="notice notice-error" role="alert">{error}</div>}
           <div className="stats-grid">
@@ -82,12 +86,12 @@ function AdminDashboard({ user, onLogout }) {
         <div className="admin-note">
           <span className="note-icon" aria-hidden="true">i</span>
           <p>
-            Data ringkasan diambil langsung dari sistem penjadwalan. Kelola akun,
-            data siswa, guru, dan jadwal melalui layanan admin yang tersedia.
+            Data ringkasan diambil langsung dari sistem penjadwalan. Gunakan
+            menu Kelola akun sebagai contoh pengelolaan data dari dashboard.
           </p>
         </div>
       </section>
-      <footer className="page-footer">RoomFlow · Sistem Penjadwalan Mengajar</footer>
+      <footer className="page-footer">Sistem Penjadwalan Mengajar</footer>
     </main>
   );
 }

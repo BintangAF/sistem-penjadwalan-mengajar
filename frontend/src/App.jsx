@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AdminDashboard from "./pages/AdminDashboard";
+import AkunCrud from "./pages/AkunCrud";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import "./App.css";
@@ -62,6 +63,18 @@ function App() {
               <Navigate to="/login" replace />
             ) : user.role === "admin" ? (
               <AdminDashboard user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/akun"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <AkunCrud user={user} onLogout={handleLogout} />
             ) : (
               <Navigate to="/" replace />
             )

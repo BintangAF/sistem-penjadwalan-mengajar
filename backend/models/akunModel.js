@@ -19,12 +19,20 @@ const AkunModel = {
   },
 
   getAll: async () => {
-    const [results] = await db.query("SELECT * FROM akun");
+    const [results] = await db.query(
+      `SELECT akun.id, akun.username, akun.email, akun.id_role, role.nama_role
+       FROM akun
+       LEFT JOIN role ON role.id = akun.id_role
+       ORDER BY akun.id DESC`,
+    );
     return results;
   },
 
   getById: async (id) => {
-    const [rows] = await db.query("SELECT * FROM akun WHERE id = ?", id);
+    const [rows] = await db.query(
+      "SELECT id, username, email, id_role FROM akun WHERE id = ?",
+      id,
+    );
     return rows[0]; // Mengembalikan objek user atau undefined jika tidak ada
   },
 
@@ -37,9 +45,17 @@ const AkunModel = {
   },
 
   update: async (id, username, email, password, id_role) => {
+    if (password) {
+      const [result] = await db.query(
+        "UPDATE akun SET username = ?, email = ?, password = ?, id_role = ? WHERE id = ?",
+        [username, email, password, id_role, id],
+      );
+      return result;
+    }
+
     const [result] = await db.query(
-      "UPDATE akun SET username = ?, email = ?, password = ?, id_role = ? WHERE id = ?",
-      [username, email, password, id_role, id],
+      "UPDATE akun SET username = ?, email = ?, id_role = ? WHERE id = ?",
+      [username, email, id_role, id],
     );
     return result;
   },

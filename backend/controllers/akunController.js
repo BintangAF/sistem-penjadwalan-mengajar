@@ -1,7 +1,17 @@
 const AkunModel = require("../models/akunModel");
 
+const isValidAkunInput = (body, passwordRequired) =>
+  typeof body?.username === "string" &&
+  body.username.trim().length > 0 &&
+  typeof body?.email === "string" &&
+  body.email.trim().length > 0 &&
+  Number.isInteger(Number(body?.id_role)) &&
+  Number(body.id_role) > 0 &&
+  (!passwordRequired ||
+    (typeof body?.password === "string" && body.password.length > 0));
+
 const login = async (req, res) => {
-  const { identifier, password } = req.body;
+  const { identifier, password } = req.body ?? {};
 
   if (
     typeof identifier !== "string" ||
@@ -99,7 +109,15 @@ const getAkun = async (req, res) => {
 
 const createAkun = async (req, res) => {
   try {
-    const { username, email, password, id_role } = req.body;
+    const body = req.body ?? {};
+    const { username, email, password, id_role } = body;
+    if (!isValidAkunInput(body, true)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Username, email, password, dan role wajib diisi",
+      });
+    }
+
     const result = await AkunModel.create(username, email, password, id_role);
     res.status(201).json({
       status: "success",
@@ -117,7 +135,14 @@ const createAkun = async (req, res) => {
 const updateAkun = async (req, res) => {
   try {
     const { id } = req.params; // mengambil ID dari url
-    const { username, email, password, id_role } = req.body;
+    const body = req.body ?? {};
+    const { username, email, password, id_role } = body;
+    if (!isValidAkunInput(body, false)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Username, email, dan role wajib diisi",
+      });
+    }
 
     // cek apakah id tersebut ada
     const exists = await AkunModel.getById(id);

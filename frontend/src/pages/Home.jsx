@@ -35,9 +35,9 @@ function Home({ user, onLogout }) {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="RoomFlow beranda">
-          <span className="brand-mark">R</span>
-          <span>roomflow</span>
+        <a className="brand" href="/" aria-label="Beranda">
+          {/* <span className="brand-mark">R</span> */}
+          <span>Sistem Penjadwalan Mengajar</span>
         </a>
         <div className="topbar-account">
           <span className="avatar">{user.username?.charAt(0).toUpperCase()}</span>
@@ -52,14 +52,14 @@ function Home({ user, onLogout }) {
       </header>
 
       <section className="page-content">
-        <div className="welcome-panel">
+        {/* <div className="welcome-panel">
           <div>
             <p className="eyebrow">JADWAL PELAJARAN</p>
             <h1>Selamat datang, {user.username}!</h1>
             <p>Berikut jadwal kegiatan belajar mengajar kamu.</p>
           </div>
           <div className="welcome-icon" aria-hidden="true">⌁</div>
-        </div>
+        </div> */}
 
         <section className="schedule-section" aria-labelledby="schedule-title">
           <div className="section-heading">
@@ -105,7 +105,7 @@ function Home({ user, onLogout }) {
           )}
         </section>
       </section>
-      <footer className="page-footer">RoomFlow · Sistem Penjadwalan Mengajar</footer>
+      <footer className="page-footer">Sistem Penjadwalan Mengajar</footer>
     </main>
   );
 }

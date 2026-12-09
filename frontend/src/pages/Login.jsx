@@ -28,10 +28,10 @@ function Login({ onLogin }) {
   return (
     <main className="login-page">
       <section className="login-intro">
-        <a className="brand brand-light" href="/" aria-label="RoomFlow">
+        {/* <a className="brand brand-light" href="/" aria-label="RoomFlow">
           <span className="brand-mark">R</span>
           <span>roomflow</span>
-        </a>
+        </a> */}
         <div className="intro-copy">
           <p className="eyebrow">SISTEM PENJADWALAN MENGAJAR</p>
           <h1>Semua jadwal, lebih teratur.</h1>
