@@ -2,7 +2,12 @@ const db = require("../config/db");
 
 const GuruModel = {
   getAll: async () => {
-    const [results] = await db.query("SELECT * FROM guru");
+    const [results] = await db.query(
+      `SELECT guru.*,
+      akun.username, akun.email 
+      FROM guru
+      JOIN akun ON guru.id_akun = akun.id`
+    );
     return results;
   },
 

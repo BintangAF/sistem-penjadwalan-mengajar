@@ -2,7 +2,9 @@ const db = require("../config/db");
 
 const AdminModel = {
   getAll: async () => {
-    const [results] = await db.query("SELECT * FROM admin");
+    const [results] = await db.query(
+      `SELECT admin.*, akun.username, akun.email FROM admin LEFT JOIN akun ON admin.id_akun = akun.id`
+    );
     return results;
   },
 
@@ -12,7 +14,7 @@ const AdminModel = {
   },
 
   create: async (id_akun) => {
-    const [result] = await db.query("INSERT INTO admin (id_akun) VALUES (?)", [
+    const [result] = await db.query("INSERT INTO admin (id_akun, updated_at) VALUES (?, NOW())", [
       id_akun,
     ]);
     return result;
@@ -20,7 +22,7 @@ const AdminModel = {
 
   update: async (id, id_akun) => {
     const [result] = await db.query(
-      "UPDATE admin SET id_akun = ? WHERE id = ?",
+      "UPDATE admin SET id_akun = ?, updated_at=NOW() WHERE id = ?",
       [id_akun, id],
     );
     return result;

@@ -1,5 +1,73 @@
 const JadwalPelajaranModel = require("../models/jadwalPelajaranModel");
 
+const hariValid = new Set(["senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu"]);
+const resourceFields = [
+  ["id_ruangan", "ruangan"],
+  ["id_guru", "guru"],
+  ["id_kelas", "kelas"],
+];
+
+function timeToSeconds(value) {
+  if (typeof value !== "string") return null;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(value);
+  if (!match) return null;
+  return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0);
+}
+
+function validateSchedule(body) {
+  if (!body || typeof body !== "object") {
+    return { error: "Data jadwal tidak valid." };
+  }
+
+  const hari = typeof body.hari === "string" ? body.hari.trim().toLowerCase() : "";
+  const waktuMulai = timeToSeconds(body.waktu_mulai);
+  const waktuSelesai = timeToSeconds(body.waktu_selesai);
+  const resourceIds = Object.fromEntries(
+    resourceFields.map(([field]) => [field, Number(body[field])]),
+  );
+  const idMapel = Number(body.id_mapel);
+
+  if (
+    !hariValid.has(hari) ||
+    resourceFields.some(([field]) => !Number.isInteger(resourceIds[field]) || resourceIds[field] <= 0) ||
+    !Number.isInteger(idMapel) ||
+    idMapel <= 0 ||
+    waktuMulai === null ||
+    waktuSelesai === null
+  ) {
+    return {
+      error: "Hari, waktu, ruangan, guru, kelas, dan mata pelajaran harus diisi dengan benar.",
+    };
+  }
+
+  if (waktuMulai >= waktuSelesai) {
+    return { error: "Waktu selesai harus setelah waktu mulai." };
+  }
+
+  return {
+    schedule: {
+      ...resourceIds,
+      id_mapel: idMapel,
+      hari,
+      waktu_mulai: body.waktu_mulai,
+      waktu_selesai: body.waktu_selesai,
+    },
+  };
+}
+
+async function getConflictMessage(schedule, excludeId = null) {
+  const conflicts = await JadwalPelajaranModel.findConflicts(schedule, excludeId);
+  if (conflicts.length === 0) return null;
+
+  const conflictingResources = resourceFields
+    .filter(([field]) =>
+      conflicts.some((conflict) => String(conflict[field]) === String(schedule[field])),
+    )
+    .map(([, label]) => label);
+
+  return `Jadwal bertabrakan pada hari dan waktu yang dipilih dengan jadwal lain untuk ${conflictingResources.join(", ")}.`;
+}
+
 const getJadwalAkun = async (req, res) => {
   const { role, idAkun } = req.params;
 
@@ -66,23 +134,25 @@ const getJadwal = async (req, res) => {
 
 const createJadwal = async (req, res) => {
   try {
-    const {
-      id_ruangan,
-      id_guru,
-      id_mapel,
-      id_kelas,
-      hari,
-      waktu_mulai,
-      waktu_selesai,
-    } = req.body;
+    const validation = validateSchedule(req.body);
+    if (validation.error) {
+      return res.status(400).json({ status: "error", message: validation.error });
+    }
+
+    const { schedule } = validation;
+    const conflictMessage = await getConflictMessage(schedule);
+    if (conflictMessage) {
+      return res.status(409).json({ status: "error", message: conflictMessage });
+    }
+
     const result = await JadwalPelajaranModel.create(
-      id_ruangan,
-      id_guru,
-      id_mapel,
-      id_kelas,
-      hari,
-      waktu_mulai,
-      waktu_selesai,
+      schedule.id_ruangan,
+      schedule.id_guru,
+      schedule.id_mapel,
+      schedule.id_kelas,
+      schedule.hari,
+      schedule.waktu_mulai,
+      schedule.waktu_selesai,
     );
     res.status(201).json({
       status: "success",
@@ -100,15 +170,6 @@ const createJadwal = async (req, res) => {
 const updateJadwal = async (req, res) => {
   try {
     const { id } = req.params; // mengambil ID dari url
-    const {
-      id_ruangan,
-      id_guru,
-      id_mapel,
-      id_kelas,
-      hari,
-      waktu_mulai,
-      waktu_selesai,
-    } = req.body;
 
     // cek apakah id tersebut ada
     const exists = await JadwalPelajaranModel.getById(id);
@@ -119,15 +180,26 @@ const updateJadwal = async (req, res) => {
       });
     }
 
+    const validation = validateSchedule(req.body);
+    if (validation.error) {
+      return res.status(400).json({ status: "error", message: validation.error });
+    }
+
+    const { schedule } = validation;
+    const conflictMessage = await getConflictMessage(schedule, id);
+    if (conflictMessage) {
+      return res.status(409).json({ status: "error", message: conflictMessage });
+    }
+
     await JadwalPelajaranModel.update(
       id,
-      id_ruangan,
-      id_guru,
-      id_mapel,
-      id_kelas,
-      hari,
-      waktu_mulai,
-      waktu_selesai,
+      schedule.id_ruangan,
+      schedule.id_guru,
+      schedule.id_mapel,
+      schedule.id_kelas,
+      schedule.hari,
+      schedule.waktu_mulai,
+      schedule.waktu_selesai,
     );
     res.status(200).json({
       status: "success",

@@ -18,6 +18,12 @@ const AkunModel = {
     return rows[0];
   },
 
+  // checkUserRole: async (id, role) => {
+  //   const [rows] = await db.query(
+  //     ``
+  //   )
+  // }
+
   getAll: async () => {
     const [results] = await db.query(
       `SELECT akun.id, akun.username, akun.email, akun.id_role, role.nama_role
