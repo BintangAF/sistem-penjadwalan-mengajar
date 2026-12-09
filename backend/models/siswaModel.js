@@ -2,8 +2,18 @@ const db = require("../config/db");
 
 const SiswaModel = {
   getAll: async () => {
-    const [results] = await db.query("SELECT * FROM siswa");
-    return results;
+    const [results] = await db.query(
+      `SELECT 
+        siswa.*, akun.username, akun.email,
+        CONCAT_WS(' ', kelas_jurusan.tingkat_kelas, jurusan.singkatan, kelas_jurusan.nomor) AS kelas,
+        kelas_jurusan.id_jurusan        
+      FROM siswa
+      LEFT JOIN akun ON akun.id = siswa.id_akun
+      LEFT JOIN kelas_jurusan ON kelas_jurusan.id = siswa.id_kelas
+      LEFT JOIN jurusan ON jurusan.id = kelas_jurusan.id_jurusan
+      ORDER BY siswa.id DESC`,
+    );
+    return results;  
   },
 
   getById: async (id) => {

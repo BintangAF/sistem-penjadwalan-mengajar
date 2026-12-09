@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const akunController = require("../controllers/akunController");
 
+router.post("/login", akunController.login);
 router.get("/", akunController.getAllAkun);
 router.get("/:id", akunController.getAkun);
 router.post("/", akunController.createAkun);

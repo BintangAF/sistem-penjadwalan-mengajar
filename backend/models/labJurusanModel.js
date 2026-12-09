@@ -2,7 +2,14 @@ const db = require("../config/db");
 
 const LabJurusanModel = {
   getAll: async () => {
-    const [results] = await db.query("SELECT * FROM lab_jurusan");
+    const [results] = await db.query(
+      `SELECT lab_jurusan.*, 
+      ruangan.nama_ruangan, 
+      jurusan.nama_jurusan, jurusan.singkatan
+      FROM lab_jurusan 
+      LEFT JOIN ruangan ON lab_jurusan.id_ruangan = ruangan.id 
+      LEFT JOIN jurusan ON lab_jurusan.id_jurusan = jurusan.id`
+      );
     return results;
   },
 
