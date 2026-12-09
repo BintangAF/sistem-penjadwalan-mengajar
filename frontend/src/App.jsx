@@ -4,6 +4,16 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AkunCrud from "./pages/AkunCrud";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import MapelCrud from "./pages/MapelCrud";
+import RuanganCrud from "./pages/RuanganCrud";
+import JurusanCrud from "./pages/JurusanCrud";
+import RoleCrud from "./pages/roleCrud";
+import SiswaCrud from "./pages/SiswaCrud";
+import GuruCrud from "./pages/GuruCrud";
+import KelasCrud from "./pages/KelasCrud";
+import LabCrud from "./pages/LabCrud";
+import JadwalCrud from "./pages/JadwalCrud";
+import AdminCrud from "./pages/AdminCrud";
 import "./App.css";
 
 const SESSION_KEY = "roomflow-user";
@@ -75,6 +85,126 @@ function App() {
               <Navigate to="/login" replace />
             ) : user.role === "admin" ? (
               <AkunCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/mapel"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <MapelCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/ruangan"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <RuanganCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/jurusan"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <JurusanCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/role"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <RoleCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/siswa"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <SiswaCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/guru"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <GuruCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/kelas"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <KelasCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/lab"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <LabCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/jadwal"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <JadwalCrud user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin/admin"
+          element={
+            !user ? (
+              <Navigate to="/login" replace />
+            ) : user.role === "admin" ? (
+              <AdminCrud user={user} onLogout={handleLogout} />
             ) : (
               <Navigate to="/" replace />
             )

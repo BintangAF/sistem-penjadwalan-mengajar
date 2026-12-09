@@ -108,166 +108,201 @@ function AkunCrud({ user, onLogout }) {
   }
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <Link className="brand" to="/admin" aria-label="Dashboard admin">
-          <span className="brand-mark">R</span>
-          <span>RoomFlow</span>
-        </Link>
-        <div className="topbar-account">
-          <span className="avatar">{user.username?.charAt(0).toUpperCase()}</span>
-          <div className="account-copy">
-            <strong>{user.username}</strong>
-            <span>Administrator</span>
+    <main className="d-flex min-vh-100 flex-column bg-light">
+      <header className="border-bottom bg-white">
+        <div className="container d-flex align-items-center justify-content-between py-3">
+          <Link className="navbar-brand fw-semibold text-success" to="/admin" aria-label="Dashboard admin">
+            Sistem Penjadwalan Mengajar
+          </Link>
+          <div className="d-flex align-items-center gap-3">
+            <span className="d-flex align-items-center justify-content-center rounded-circle bg-success-subtle p-2 fw-bold text-success">
+              {user.username?.charAt(0).toUpperCase()}
+            </span>
+            <div className="d-none d-sm-flex flex-column">
+              <strong>{user.username}</strong>
+              <span className="small text-muted">Administrator</span>
+            </div>
+            <button className="btn btn-outline-secondary btn-sm" onClick={onLogout} type="button">
+              Keluar
+            </button>
           </div>
-          <button className="button button-quiet" onClick={onLogout} type="button">
-            Keluar
-          </button>
         </div>
       </header>
 
-      <section className="page-content account-page">
-        <Link className="back-link" to="/admin">← Kembali ke dashboard</Link>
-        <div className="admin-welcome account-page-heading">
-          <p className="eyebrow">CONTOH CRUD</p>
-          <h1>Kelola akun</h1>
-          <p>Tambah, ubah, dan hapus akun siswa, guru, atau admin.</p>
+      <section className="container flex-grow-1 py-4">
+        <Link className="btn btn-link mb-3 px-0 text-decoration-none" to="/admin">
+          &larr; Kembali ke dashboard
+        </Link>
+        <div className="mb-4">
+          <p className="mb-2 small fw-semibold text-uppercase text-success">Contoh CRUD</p>
+          <h1 className="h2 fw-bold">Kelola akun</h1>
+          <p className="mb-0 text-muted">Tambah, ubah, dan hapus akun siswa, guru, atau admin.</p>
         </div>
 
-        {error && <div className="notice notice-error" role="alert">{error}</div>}
-        {notice && <div className="notice notice-success" role="status">{notice}</div>}
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {notice && <div className="alert alert-success" role="status">{notice}</div>}
 
-        <div className="account-layout">
-          <section className="account-table-panel" aria-labelledby="accounts-title">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">DAFTAR PENGGUNA</p>
-                <h2 id="accounts-title">Akun terdaftar</h2>
+        <div className="row align-items-start g-3">
+          <section className="col-12 col-lg-7" aria-labelledby="accounts-title">
+            <div className="card h-100 border-0 shadow-sm">
+              <div className="card-body">
+                <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
+                  <div>
+                    <p className="mb-2 small fw-semibold text-uppercase text-muted">Daftar pengguna</p>
+                    <h2 className="h4 mb-0 fw-bold" id="accounts-title">Akun terdaftar</h2>
+                  </div>
+                  <span className="badge rounded-pill bg-success-subtle px-3 py-2 text-success">
+                    {accounts.length} akun
+                  </span>
+                </div>
+
+                {loading ? (
+                  <div className="alert alert-secondary mb-0" role="status">Memuat data akun...</div>
+                ) : accounts.length === 0 ? (
+                  <div className="alert alert-light border mb-0 py-5 text-center">
+                    <h3 className="h5">Belum ada akun</h3>
+                    <p className="mb-0 text-muted">Tambahkan akun melalui formulir di samping.</p>
+                  </div>
+                ) : (
+                  <div className="table-responsive">
+                    <table className="table table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th scope="col">Pengguna</th>
+                          <th scope="col">Peran</th>
+                          <th className="text-end" scope="col">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {accounts.map((account) => (
+                          <tr key={account.id}>
+                            <td>
+                              <strong className="d-block">{account.username}</strong>
+                              <span className="small text-muted">{account.email}</span>
+                            </td>
+                            <td>
+                              <span className="badge bg-success-subtle text-success">
+                                {account.nama_role || "—"}
+                              </span>
+                            </td>
+                            <td className="text-end text-nowrap">
+                              <button
+                                className="btn btn-outline-primary btn-sm me-1"
+                                onClick={() => beginEdit(account)}
+                                type="button"
+                              >
+                                Ubah
+                              </button>
+                              <button
+                                className="btn btn-outline-danger btn-sm"
+                                disabled={String(account.id) === String(user.id) || deletingId === account.id}
+                                onClick={() => handleDelete(account)}
+                                title={String(account.id) === String(user.id) ? "Akun yang sedang digunakan tidak dapat dihapus" : undefined}
+                                type="button"
+                              >
+                                {deletingId === account.id ? "Menghapus..." : "Hapus"}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
-              <span className="schedule-count">{accounts.length} akun</span>
             </div>
-
-            {loading ? (
-              <div className="notice">Memuat data akun...</div>
-            ) : accounts.length === 0 ? (
-              <div className="empty-state account-empty">
-                <h3>Belum ada akun</h3>
-                <p>Tambahkan akun melalui formulir di samping.</p>
-              </div>
-            ) : (
-              <div className="account-table-scroll">
-                <table className="account-table">
-                  <thead>
-                    <tr>
-                      <th>Pengguna</th>
-                      <th>Peran</th>
-                      <th className="actions-heading">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {accounts.map((account) => (
-                      <tr key={account.id}>
-                        <td>
-                          <strong>{account.username}</strong>
-                          <span>{account.email}</span>
-                        </td>
-                        <td><span className="role-pill">{account.nama_role || "—"}</span></td>
-                        <td className="account-actions">
-                          <button
-                            className="text-button"
-                            onClick={() => beginEdit(account)}
-                            type="button"
-                          >
-                            Ubah
-                          </button>
-                          <button
-                            className="text-button text-button-danger"
-                            disabled={String(account.id) === String(user.id) || deletingId === account.id}
-                            onClick={() => handleDelete(account)}
-                            title={String(account.id) === String(user.id) ? "Akun yang sedang digunakan tidak dapat dihapus" : undefined}
-                            type="button"
-                          >
-                            {deletingId === account.id ? "Menghapus..." : "Hapus"}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </section>
 
-          <form className="account-form" onSubmit={handleSubmit}>
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">{editingId === null ? "AKUN BARU" : "EDIT DATA"}</p>
-                <h2>{editingId === null ? "Tambah akun" : "Ubah akun"}</h2>
+          <div className="col-12 col-lg-5">
+            <form className="card border-0 shadow-sm" onSubmit={handleSubmit}>
+              <div className="card-body">
+                <p className="mb-2 small fw-semibold text-uppercase text-muted">
+                  {editingId === null ? "Akun baru" : "Edit data"}
+                </p>
+                <h2 className="h4 mb-4 fw-bold">
+                  {editingId === null ? "Tambah akun" : "Ubah akun"}
+                </h2>
+
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="account-username">Username</label>
+                  <input
+                    autoComplete="off"
+                    className="form-control"
+                    id="account-username"
+                    onChange={(event) => setForm({ ...form, username: event.target.value })}
+                    required
+                    value={form.username}
+                  />
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="account-email">Email</label>
+                  <input
+                    autoComplete="off"
+                    className="form-control"
+                    id="account-email"
+                    onChange={(event) => setForm({ ...form, email: event.target.value })}
+                    required
+                    type="email"
+                    value={form.email}
+                  />
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="account-role">Peran</label>
+                  <select
+                    className="form-select"
+                    id="account-role"
+                    onChange={(event) => setForm({ ...form, id_role: event.target.value })}
+                    required
+                    value={form.id_role}
+                  >
+                    <option value="">Pilih peran</option>
+                    {roles.map((role) => (
+                      <option key={role.id} value={role.id}>{role.nama_role}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="account-password">
+                    Password {editingId !== null && <span className="text-muted">(opsional)</span>}
+                  </label>
+                  <input
+                    autoComplete="new-password"
+                    className="form-control"
+                    id="account-password"
+                    onChange={(event) => setForm({ ...form, password: event.target.value })}
+                    placeholder={editingId !== null ? "Kosongkan jika tidak diubah" : "Buat password"}
+                    required={editingId === null}
+                    type="password"
+                    value={form.password}
+                  />
+                </div>
+
+                <div className="d-flex justify-content-end gap-2">
+                  {editingId !== null && (
+                    <button className="btn btn-outline-secondary" onClick={resetForm} type="button">
+                      Batal
+                    </button>
+                  )}
+                  <button className="btn btn-success" disabled={saving || roles.length === 0} type="submit">
+                    {saving ? "Menyimpan..." : editingId === null ? "Tambah akun" : "Simpan perubahan"}
+                  </button>
+                </div>
+                {roles.length === 0 && !loading && (
+                  <p className="mt-3 mb-0 small text-warning-emphasis">
+                    Tambahkan data peran terlebih dahulu agar akun bisa dibuat.
+                  </p>
+                )}
               </div>
-            </div>
-
-            <label htmlFor="account-username">Username</label>
-            <input
-              autoComplete="off"
-              id="account-username"
-              onChange={(event) => setForm({ ...form, username: event.target.value })}
-              required
-              value={form.username}
-            />
-
-            <label htmlFor="account-email">Email</label>
-            <input
-              autoComplete="off"
-              id="account-email"
-              onChange={(event) => setForm({ ...form, email: event.target.value })}
-              required
-              type="email"
-              value={form.email}
-            />
-
-            <label htmlFor="account-role">Peran</label>
-            <select
-              id="account-role"
-              onChange={(event) => setForm({ ...form, id_role: event.target.value })}
-              required
-              value={form.id_role}
-            >
-              <option value="">Pilih peran</option>
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>{role.nama_role}</option>
-              ))}
-            </select>
-
-            <label htmlFor="account-password">
-              Password {editingId !== null && <span className="optional-label">(opsional)</span>}
-            </label>
-            <input
-              autoComplete="new-password"
-              id="account-password"
-              onChange={(event) => setForm({ ...form, password: event.target.value })}
-              placeholder={editingId !== null ? "Kosongkan jika tidak diubah" : "Buat password"}
-              required={editingId === null}
-              type="password"
-              value={form.password}
-            />
-
-            <div className="account-form-actions">
-              {editingId !== null && (
-                <button className="button button-quiet" onClick={resetForm} type="button">
-                  Batal
-                </button>
-              )}
-              <button className="button button-primary" disabled={saving || roles.length === 0} type="submit">
-                {saving ? "Menyimpan..." : editingId === null ? "Tambah akun" : "Simpan perubahan"}
-              </button>
-            </div>
-            {roles.length === 0 && !loading && (
-              <p className="form-help">Tambahkan data peran terlebih dahulu agar akun bisa dibuat.</p>
-            )}
-          </form>
+            </form>
+          </div>
         </div>
       </section>
-      <footer className="page-footer">Sistem Penjadwalan Mengajar</footer>
+      <footer className="border-top bg-white py-3 text-center small text-muted">
+        Sistem Penjadwalan Mengajar
+      </footer>
     </main>
   );
 }
